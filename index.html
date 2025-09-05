@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Company QR Code Generator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #2c3e50, #3498db);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            font-weight: 300;
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 1.1rem;
+        }
+
+        .content {
+            display: flex;
+            min-height: 500px;
+        }
+
+        .form-section {
+            flex: 1;
+            padding: 40px;
+            background: #f8f9fa;
+        }
+
+        .qr-section {
+            flex: 1;
+            padding: 40px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: white;
+            border-left: 1px solid #eee;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #2c3e50;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e1e8ed;
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            background: white;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #3498db;
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
+        }
+
+        select {
+            cursor: pointer;
+        }
+
+        .generate-btn {
+            width: 100%;
+            padding: 18px;
+            background: linear-gradient(135deg, #3498db, #2980b9);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .generate-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(52, 152, 219, 0.3);
+        }
+
+        .generate-btn:active {
+            transform: translateY(0);
+        }
+
+        .qr-display {
+            text-align: center;
+        }
+
+        .qr-placeholder {
+            width: 250px;
+            height: 250px;
+            border: 3px dashed #bdc3c7;
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #7f8c8d;
+            font-size: 1.1rem;
+            margin-bottom: 20px;
+            background: #f8f9fa;
+        }
+
+        .qr-code {
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+
+        .download-btn {
+            padding: 12px 25px;
+            background: linear-gradient(135deg, #27ae60, #2ecc71);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .download-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 5px 15px rgba(46, 204, 113, 0.3);
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-left: 10px;
+        }
+
+        .status-ok {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status-not-ok {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .loading {
+            display: none;
+            color: #3498db;
+            font-size: 1.1rem;
+        }
+
+        @media (max-width: 768px) {
+            .content {
+                flex-direction: column;
+            }
+            
+            .qr-section {
+                border-left: none;
+                border-top: 1px solid #eee;
+            }
+            
+            .form-section, .qr-section {
+                padding: 30px 20px;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>QR Code Generator</h1>
+            <p>Generate QR codes for company materials and testing information</p>
+        </div>
+        
+        <div class="content">
+            <div class="form-section">
+                <form id="qrForm">
+                    <div class="form-group">
+                        <label for="companyName">Company Name</label>
+                        <input type="text" id="companyName" name="companyName" required placeholder="Enter company name">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="licenseNo">License Number</label>
+                        <input type="text" id="licenseNo" name="licenseNo" required placeholder="Enter license number">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="tenderNo">Tender Number</label>
+                        <input type="text" id="tenderNo" name="tenderNo" required placeholder="Enter tender number">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="material">Material</label>
+                        <input type="text" id="material" name="material" required placeholder="Enter material description">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="testedStatus">Test Status</label>
+                        <select id="testedStatus" name="testedStatus" required>
+                            <option value="">Select test status</option>
+                            <option value="TESTED OKAY">✅ TESTED OKAY</option>
+                            <option value="NOT TESTED OKAY">❌ NOT TESTED OKAY</option>
+                        </select>
+                    </div>
+                    
+                    <button type="submit" class="generate-btn">Generate QR Code</button>
+                </form>
+            </div>
+            
+            <div class="qr-section">
+                <div class="qr-display">
+                    <div id="qrPlaceholder" class="qr-placeholder">
+                        QR Code will appear here
+                    </div>
+                    <div class="loading" id="loading">
+                        Generating QR Code...
+                    </div>
+                    <div id="qrResult" style="display: none;">
+                        <img id="qrImage" class="qr-code" alt="Generated QR Code">
+                        <br>
+                        <a id="downloadLink" class="download-btn" download="company-qr-code.png">
+                            📥 Download QR Code
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('qrForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            // Get form values
+            const companyName = document.getElementById('companyName').value;
+            const licenseNo = document.getElementById('licenseNo').value;
+            const tenderNo = document.getElementById('tenderNo').value;
+            const material = document.getElementById('material').value;
+            const testedStatus = document.getElementById('testedStatus').value;
+            
+            // Create the data string for QR code
+            const qrData = `Company: ${companyName}
+License: ${licenseNo}
+Tender: ${tenderNo}
+Material: ${material}
+Status: ${testedStatus}`;
+            
+            // Show loading state
+            document.getElementById('loading').style.display = 'block';
+            document.getElementById('qrPlaceholder').style.display = 'none';
+            document.getElementById('qrResult').style.display = 'none';
+            
+            // Generate QR code using GoQR.me API
+            const qrApiUrl = `https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=${encodeURIComponent(qrData)}`;
+            
+            // Create image element
+            const qrImage = document.getElementById('qrImage');
+            qrImage.onload = function() {
+                // Hide loading, show result
+                document.getElementById('loading').style.display = 'none';
+                document.getElementById('qrResult').style.display = 'block';
+                
+                // Set up download link
+                const downloadLink = document.getElementById('downloadLink');
+                downloadLink.href = qrApiUrl;
+                downloadLink.download = `QR-${companyName.replace(/\s+/g, '-')}-${Date.now()}.png`;
+            };
+            
+            qrImage.onerror = function() {
+                document.getElementById('loading').style.display = 'none';
+                document.getElementById('qrPlaceholder').style.display = 'flex';
+                document.getElementById('qrPlaceholder').innerHTML = '❌ Failed to generate QR code';
+            };
+            
+            qrImage.src = qrApiUrl;
+        });
+        
+        // Add visual feedback for test status selection
+        document.getElementById('testedStatus').addEventListener('change', function(e) {
+            const select = e.target;
+            const value = select.value;
+            
+            // Reset classes
+            select.classList.remove('status-ok', 'status-not-ok');
+            
+            if (value === 'TESTED OKAY') {
+                select.style.borderColor = '#27ae60';
+                select.style.backgroundColor = '#d4edda';
+            } else if (value === 'NOT TESTED OKAY') {
+                select.style.borderColor = '#e74c3c';
+                select.style.backgroundColor = '#f8d7da';
+            } else {
+                select.style.borderColor = '#e1e8ed';
+                select.style.backgroundColor = 'white';
+            }
+        });
+    </script>
+</body>
+</html>
